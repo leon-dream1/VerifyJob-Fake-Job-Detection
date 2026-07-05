@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>verifyJob - Simple Job Verification Portal</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- FontAwesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header>
+            <div class="header-main">
+                <div class="logo">
+                    <i class="fa-solid fa-circle-check"></i>
+                    <h1>verifyJob</h1>
+                </div>
+                <!-- Theme Toggle Button -->
+                <button id="theme-toggle" class="theme-btn" aria-label="Toggle light/dark theme">
+                    <i class="fa-solid fa-moon" id="theme-icon"></i>
+                </button>
+            </div>
+            <p class="subtitle">Minimalist Real vs. Fake Job Posting Classifier &bull; Developed by Leon</p>
+        </header>
+
+        <main class="grid-layout">
+            <!-- Left Panel: Form Input -->
+            <section class="form-card card">
+                <div class="card-header">
+                    <h2>Job Details</h2>
+                    <div class="samples">
+                        <button id="btn-sample-real" class="btn btn-secondary btn-sm"><i class="fa-solid fa-check"></i> Real Sample</button>
+                        <button id="btn-sample-fake" class="btn btn-secondary btn-sm"><i class="fa-solid fa-triangle-exclamation"></i> Fake Sample</button>
+                    </div>
+                </div>
+
+                <form id="job-form">
+                    <div class="form-group">
+                        <label for="job-title">Job Title</label>
+                        <input type="text" id="job-title" placeholder="e.g. Full Stack Developer" required>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group checkbox-group">
+                            <label class="checkbox-container">
+                                <input type="checkbox" id="has-logo" checked>
+                                <span class="checkmark"></span>
+                                Company Logo Present
+                            </label>
+                        </div>
+                        <div class="form-group checkbox-group">
+                            <label class="checkbox-container">
+                                <input type="checkbox" id="has-questions">
+                                <span class="checkmark"></span>
+                                Application Questions
+                            </label>
+                        </div>
+                        <div class="form-group checkbox-group">
+                            <label class="checkbox-container">
+                                <input type="checkbox" id="is-telecommuting">
+                                <span class="checkmark"></span>
+                                Remote Position
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="company-profile">Company Profile</label>
+                        <textarea id="company-profile" rows="3" placeholder="Brief details about the hiring company..."></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="job-description">Job Description</label>
+                        <textarea id="job-description" rows="5" placeholder="Responsibilities, roles, and day-to-day operations..." required></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="job-requirements">Requirements</label>
+                        <textarea id="job-requirements" rows="4" placeholder="Skills, qualifications, and experience required..." required></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="job-benefits">Benefits</label>
+                        <textarea id="job-benefits" rows="3" placeholder="Salary, healthcare, stock options, etc..."></textarea>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary btn-block" id="btn-predict">
+                        <span id="btn-text">Verify Job Posting</span>
+                        <span class="spinner" id="btn-spinner"></span>
+                    </button>
+                </form>
+            </section>
+
+            <!-- Right Panel: Results -->
+            <section class="result-card card">
+                <div class="card-header">
+                    <h2>Verification Output</h2>
+                </div>
+
+                <!-- Empty State -->
+                <div class="result-empty" id="result-empty">
+                    <i class="fa-regular fa-clipboard"></i>
+                    <p>Provide the job specifications on the left panel, and click <strong>Verify Job Posting</strong> to evaluate legitimacy.</p>
+                </div>
+
+                <!-- Result Content -->
+                <div class="result-content hidden" id="result-content">
+                    <div class="result-badge-container">
+                        <div class="badge" id="prediction-badge">
+                            <span id="prediction-text">REAL</span>
+                        </div>
+                    </div>
+
+                    <div class="metric-container">
+                        <div class="metric-header">
+                            <span>System Confidence</span>
+                            <span id="confidence-val">--%</span>
+                        </div>
+                        <div class="progress-bar">
+                            <div class="progress-fill" id="confidence-bar"></div>
+                        </div>
+                    </div>
+
+                    <div class="info-alert hidden" id="demo-alert">
+                        <i class="fa-solid fa-circle-info"></i>
+                        <div class="alert-text">
+                            <h4>Simulation Mode (No ML Model)</h4>
+                            <p>This result is calculated using local rules since <code>model_pipeline.joblib</code> is missing. Complete local or Kaggle training to activate the ML engine.</p>
+                            <ul id="demo-reasons"></ul>
+                        </div>
+                    </div>
+
+                    <div class="result-analysis">
+                        <h3>Key Indicator Analysis</h3>
+                        <div class="insight-item" id="insight-logo">
+                            <i class="fa-solid fa-circle-check"></i>
+                            <span>Evaluating company branding parameters.</span>
+                        </div>
+                        <div class="insight-item" id="insight-text">
+                            <i class="fa-solid fa-circle-check"></i>
+                            <span>Analyzing linguistic context structures.</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- Footer -->
+        <footer>
+            <p>verifyJob &bull; Designed & Developed by Leon &bull; Powered by FastAPI & Scikit-Learn</p>
+        </footer>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
